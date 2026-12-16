@@ -89,7 +89,7 @@ def environment():
     return versions
 
 
-def execute(argv=None):
+def execute(argv=None, protocol=study):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--out", type=Path, required=True, help="New run directory, or existing one with --verify"
@@ -109,7 +109,7 @@ def execute(argv=None):
     )
     parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--epochs", type=int)
-    study.arguments(parser)
+    protocol.arguments(parser)
     args = parser.parse_args(argv)
     path = args.out / "report.json"
     config = {
@@ -125,9 +125,14 @@ def execute(argv=None):
             parser.error("Use --verify with --out and the original --input only")
         config = old["config"]
     else:
-        for key, value in {"seeds": [7, 19, 42], "epochs": 5, **study.DEFAULTS}.items():
+        for key, value in {"seeds": [7, 19, 42], "epochs": 5, **protocol.DEFAULTS}.items():
             if config[key] is None:
                 config[key] = value
+    name = getattr(protocol, "PROTOCOL", "study")
+    if args.verify and config.get("protocol", "study") != name:
+        raise ValueError("Report belongs to a different experiment")
+    if name != "study":
+        config["protocol"] = name
     seeds = config["seeds"]
     if (
         not seeds
@@ -136,7 +141,9 @@ def execute(argv=None):
         or config["epochs"] < 1
     ):
         raise ValueError("Use distinct nonnegative seeds and positive epochs")
-    fingerprint = digest(args.input) if args.input else "builtin-v1"
+    fingerprint = (
+        getattr(protocol, "fingerprint", digest)(args.input) if args.input else "builtin-v1"
+    )
     if args.verify and (fingerprint != old["input_sha256"] or len(old["runs"]) != len(seeds)):
         raise ValueError("Input or seed count changed")
     if not args.verify:
@@ -154,7 +161,7 @@ def execute(argv=None):
     with threadpool_limits(limits=1):
         for i, seed in enumerate(seeds):
             seed_all(seed)
-            prepared = study.prepare(args.input, config, seed)
+            prepared = protocol.prepare(args.input, config, seed)
             target = args.out / f"seed-{seed}.pt"
             if args.verify:
                 record = old["runs"][i]
@@ -162,12 +169,12 @@ def execute(argv=None):
                     raise ValueError("Unexpected checkpoint or seed")
                 history = record["training"]
             else:
-                model, history = study.train(prepared, config, seed)
+                model, history = protocol.train(prepared, config, seed)
                 torch.save(model, target)
                 del model
             seed_all(seed)
             state = torch.load(target, map_location="cpu", weights_only=True)
-            evaluation = study.evaluate(prepared, state, config, seed)
+            evaluation = protocol.evaluate(prepared, state, config, seed)
             evaluation = json.loads(json.dumps(evaluation, allow_nan=False))
             if args.verify:
                 check_equal(evaluation, record["evaluation"])
@@ -195,11 +202,16 @@ def execute(argv=None):
             reference["runs"],
             "runs",
         )
+        if "checks" in reference:
+            checks = [
+                {k: v for k, v in r["evaluation"].items() if k != "metrics"} for r in report["runs"]
+            ]
+            check_equal(checks, reference["checks"], "checks")
     return report
 
 
-def main():
-    report = execute()
+def main(protocol=study):
+    report = execute(protocol=protocol)
     print(
         json.dumps(
             {

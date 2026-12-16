@@ -2,6 +2,8 @@
 
 [返回首页](README.md) · [基础操作](QUICKSTART.md) · [训练与评估源码](src/cnt_dgnn/study.py)
 
+另见[全机构邮件网络的两种缺失实验](PAPER_REPRODUCTION.md)。该实验使用独立的输入配置、检查点与数值基准。
+
 ## 1. 准备数据
 
 标准 CSV 包含 `source,target,time` 和可选的 `value`。时间须为有限数值。`--format snap` 读取空白分隔的三列整数节点 ID 与秒级时间，支持 gzip。剔除原始 SNAP 自环，按时间排序，默认一天为一个时间单位。`--limit` 会保留边界处同一时刻的全部记录。`--negative novel` 可选用优先排除历史邻居的旧采样策略。

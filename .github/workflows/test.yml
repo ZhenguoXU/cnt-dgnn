@@ -18,3 +18,5 @@ jobs:
       - run: python -m cnt_dgnn --epochs 1
       - run: python -m cnt_dgnn.research --seeds 7 19 --epochs 3 --out outputs/ci
       - run: python -m cnt_dgnn.research --verify --out outputs/ci
+      - run: python -m cnt_dgnn.paper --seeds 42 --epochs 2 --out outputs/protocol
+      - run: python -m cnt_dgnn.paper --verify --out outputs/protocol
