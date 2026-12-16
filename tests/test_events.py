@@ -1,5 +1,6 @@
 import pytest
-from cnt_dgnn.events import sample, prepare
+
+from cnt_dgnn.events import prepare, sample
 
 
 def test_chronology_and_negative_sampling():

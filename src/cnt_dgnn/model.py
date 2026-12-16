@@ -391,11 +391,12 @@ class ScaleFreeMessageAggregator(nn.Module):
 
             # 4. 剪枝：保留top-k最大权重
             flat = W.abs().flatten()
-            if keep < num:
-                thr = torch.kthvalue(flat, num - keep).values
-                mask = W.abs() >= thr
-            else:
-                mask = torch.ones_like(W, dtype=torch.bool)
+            # Retain exactly the requested number, even when magnitudes tie.
+            keep = min(max(1, keep), int((flat > 1e-9).sum()))
+            retained = torch.topk(flat, keep).indices
+            mask = torch.zeros_like(flat, dtype=torch.bool)
+            mask[retained] = True
+            mask = mask.view_as(W)
 
             W.mul_(mask.float())
 

@@ -1,7 +1,8 @@
 import torch
-from cnt_dgnn.model import CNT_DGNN
+
 from cnt_dgnn.events import sample
-from cnt_dgnn.experiment import experiment, score, observe, reset
+from cnt_dgnn.experiment import experiment, observe, reset, score
+from cnt_dgnn.model import CNT_DGNN
 
 
 def test_only_real_events_advance_memory():
