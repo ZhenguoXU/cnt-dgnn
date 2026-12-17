@@ -1,6 +1,6 @@
 # CNT-DGNN · 历史交互缺失下的动态图链路预测
 
-[![CPU checks](https://github.com/chrisxu003/cnt-dgnn/actions/workflows/test.yml/badge.svg)](https://github.com/chrisxu003/cnt-dgnn/actions/workflows/test.yml)　[固定拓扑示例](QUICKSTART.md) · [配对训练与评估](src/cnt_dgnn/study.py) · [复验协议](REPRODUCE.md)
+[![CPU checks](https://github.com/ZhenguoXU/cnt-dgnn/actions/workflows/test.yml/badge.svg)](https://github.com/ZhenguoXU/cnt-dgnn/actions/workflows/test.yml)　[固定拓扑示例](QUICKSTART.md) · [配对训练与评估](src/cnt_dgnn/study.py) · [复验协议](REPRODUCE.md)
 
 *Robust temporal link prediction with sparse message aggregation*
 
